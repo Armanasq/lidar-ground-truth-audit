@@ -1,0 +1,15 @@
+[     2s] map: 59802852 pts @2cm
+[    40s] kd-tree built
+[   205s] cc02 25/583 |d|=2.14cm 0.055deg  sigma_split=0.17cm  hold med gt 16.0mm mine 11.1mm  pert max 0.00cm
+[   489s] cc02 75/583 |d|=2.38cm 0.103deg  sigma_split=0.17cm  hold med gt 16.2mm mine 12.4mm  pert max 0.00cm
+[   785s] cc02 125/583 |d|=2.14cm 0.090deg  sigma_split=0.34cm  hold med gt 17.8mm mine 15.8mm  pert max 0.00cm
+[  1116s] cc02 175/583 |d|=2.10cm 0.090deg  sigma_split=0.29cm  hold med gt 16.7mm mine 13.2mm  pert max 90.74cm
+[  1481s] cc02 225/583 |d|=2.12cm 0.081deg  sigma_split=0.10cm  hold med gt 15.9mm mine 12.5mm  pert max 115.68cm
+[  1841s] cc02 275/583 |d|=1.80cm 0.046deg  sigma_split=0.06cm  hold med gt 14.3mm mine 10.7mm  pert max 0.00cm
+[  2163s] cc02 325/583 |d|=0.98cm 0.162deg  sigma_split=0.24cm  hold med gt 13.8mm mine 13.2mm  pert max 0.00cm
+[  2455s] cc02 375/583 |d|=0.90cm 0.080deg  sigma_split=0.31cm  hold med gt 15.0mm mine 14.5mm  pert max 0.00cm
+[  2744s] cc02 425/583 |d|=1.97cm 0.115deg  sigma_split=0.07cm  hold med gt 15.5mm mine 12.9mm  pert max 0.00cm
+[  3039s] cc02 475/583 |d|=0.90cm 0.029deg  sigma_split=0.04cm  hold med gt 10.7mm mine 9.8mm  pert max 0.00cm
+[  3368s] cc02 525/583 |d|=1.55cm 0.088deg  sigma_split=0.20cm  hold med gt 17.0mm mine 13.7mm  pert max 0.00cm
+[  3817s] cc02 575/583 |d|=1.06cm 0.160deg  sigma_split=0.12cm  hold med gt 12.5mm mine 10.8mm  pert max 0.00cm
+[  3878s] done /home/arman/project/slam_paper/portfolio/gt_audit/results/audit_cc02.jsonl
