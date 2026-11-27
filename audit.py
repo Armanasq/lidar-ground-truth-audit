@@ -17,7 +17,8 @@ from scipy.spatial.transform import Rotation
 
 H = Path(__file__).parent; D = H / "data"; C = H / "cache"; C.mkdir(exist_ok=True)
 ap = argparse.ArgumentParser(); ap.add_argument("--seq", required=True); ap.add_argument("--traj", required=True)
-ap.add_argument("--every", type=int, default=1); ap.add_argument("--n_fit", type=int, default=20000); ap.add_argument("--n_hold", type=int, default=10000)
+ap.add_argument("--every", type=int, default=1); ap.add_argument("--map", default="cc_merged-cloud-1cm.pcd"); ap.add_argument("--site", default="cc")
+ap.add_argument("--crop_trajs", nargs="*", default=None, help="trajectories that define the map crop (default: christ-church 01+02)"); ap.add_argument("--n_fit", type=int, default=20000); ap.add_argument("--n_hold", type=int, default=10000)
 a = ap.parse_args()
 t0 = time.time(); log = lambda *s: print(f"[{time.time() - t0:6.0f}s]", *s, flush=True)
 
@@ -28,10 +29,14 @@ def tum(p):
 # ------------------------------------------------------------------ map cache
 def build_map():
     import open3d as o3d
-    f = D / "cc_merged-cloud-1cm.pcd"; head = open(f, "rb").read(2048); off = head.index(b"DATA binary\n") + 12
+    f = D / a.map; head = open(f, "rb").read(2048); off = head.index(b"DATA binary\n") + 12
     n = int(re.search(rb"POINTS (\d+)", head)[1])
-    mm = np.memmap(f, mode="r", offset=off, shape=(n,), dtype=[("i", "f4"), ("rgb", "f4"), ("x", "f4"), ("y", "f4"), ("z", "f4"), ("p", "u1", (4,))])
-    P = np.concatenate([tum(D / "cc02_gt-tum.txt")[1][:, :3, 3], tum(H.parent / "02_spires_cc01_gt/results/cc01_gt-tum_recovered.txt")[1][:, :3, 3]])
+    h = head[:off].decode(); g = lambda k: re.search(k + r" (.*)", h)[1].split()  # build the record type from the header
+    dt = np.dtype([(nm if nm != "_" else f"_p{j}", {"F": "f", "U": "u", "I": "i"}[ty] + sz, (int(cn),) if int(cn) > 1 else ())
+                   for j, (nm, sz, ty, cn) in enumerate(zip(g("FIELDS"), g("SIZE"), g("TYPE"), g("COUNT")))])
+    mm = np.memmap(f, mode="r", offset=off, shape=(n,), dtype=dt)
+    crop = a.crop_trajs or [D / "cc02_gt-tum.txt", H / "cc01_recovery/results/cc01_gt-tum_recovered.txt"]
+    P = np.concatenate([tum(c)[1][:, :3, 3] for c in crop])
     lo, hi = P.min(0) - [45, 45, 25], P.max(0) + [45, 45, 25]
     keep = []
     for s in range(0, n, 20_000_000):
@@ -40,9 +45,10 @@ def build_map():
         p = o3d.geometry.PointCloud(); p.points = o3d.utility.Vector3dVector(x); keep.append(np.asarray(p.voxel_down_sample(0.02).points))
     p = o3d.geometry.PointCloud(); p.points = o3d.utility.Vector3dVector(np.concatenate(keep)); p = p.voxel_down_sample(0.02)
     p.estimate_normals(o3d.geometry.KDTreeSearchParamHybrid(radius=0.08, max_nn=20))
-    np.savez(C / "map_2cm.npz", pts=np.asarray(p.points, np.float32), nrm=np.asarray(p.normals, np.float32), lo=lo, hi=hi)
-if not (C / "map_2cm.npz").exists(): log("building map cache"); build_map()
-z = np.load(C / "map_2cm.npz"); MP, MN = z["pts"].astype(np.float64), z["nrm"].astype(np.float64)
+    np.savez(CACHE, pts=np.asarray(p.points, np.float32), nrm=np.asarray(p.normals, np.float32), lo=lo, hi=hi)
+CACHE = C / ("map_2cm.npz" if a.site == "cc" else f"map_2cm_{a.site}.npz")
+if not CACHE.exists(): log("building map cache"); build_map()
+z = np.load(CACHE); MP, MN = z["pts"].astype(np.float64), z["nrm"].astype(np.float64)
 log(f"map: {len(MP)} pts @2cm"); tree = cKDTree(MP); log("kd-tree built")
 
 # ------------------------------------------------------------------ scans

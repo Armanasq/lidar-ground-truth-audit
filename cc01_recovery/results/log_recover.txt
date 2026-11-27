@@ -1,0 +1,23 @@
+[     0s] loading map
+[     3s] cc02: 117/583 scans
+[     6s] cc01: 168/839 scans
+[    29s] map 113996107 pts, bbox [-157.5 -179.1   -7.3] .. [ 81.7 103.   84.8]; cc02 GT bbox [-143.8 -119.   -40.7]..[ 38.8 104.7  45.7]; cc01 OLD GT bbox [-105.   -51.    -4.5]..[-4.6 50.2 -3.5]
+[    82s] map @5cm: 13927095 pts
+[   143s] control cc02, clouds in base frame: median scan residual 0.029 m, inliers<10cm 0.96
+[   147s] control cc02, clouds in lidar frame: median scan residual 1.428 m, inliers<10cm 0.04
+[   147s] cloud frame chosen on control: base
+[   192s] cc02 accepted GT: median 0.030 m | cc01 OLD GT: median 4.892 m; cc01 scans without GT pose: 4
+[   791s]   global RANSAC fitness 0.941 rmse 0.194
+[   791s]   ICP v=0.3 dmax=2.0: fitness 0.964 rmse 0.2763
+[   792s]   ICP v=0.3 dmax=0.8: fitness 0.936 rmse 0.1559
+[   822s]   ICP v=0.1 dmax=0.3: fitness 0.951 rmse 0.0569
+[   862s]   ICP v=0.05 dmax=0.12: fitness 0.921 rmse 0.0408
+[   864s]   ICP v=0.3 dmax=2.0: fitness 0.965 rmse 0.2619
+[   865s]   ICP v=0.3 dmax=0.8: fitness 0.940 rmse 0.1561
+[   890s]   ICP v=0.1 dmax=0.3: fitness 0.943 rmse 0.0582
+[   916s]   ICP v=0.05 dmax=0.12: fitness 0.900 rmse 0.0403
+[   918s]   ICP v=0.3 dmax=2.0: fitness 0.983 rmse 0.2180
+[   919s]   ICP v=0.3 dmax=0.8: fitness 0.969 rmse 0.1398
+[   941s]   ICP v=0.1 dmax=0.3: fitness 0.977 rmse 0.0517
+[   965s]   ICP v=0.05 dmax=0.12: fitness 0.955 rmse 0.0410
+[  3105s] {"cc02_accepted": {"median": 0.029907403872208596, "p90": 0.04495707097652623, "inlier10": 0.95775}, "cc01_old": {"median": 4.892071949504013, "p90": 8.297477453759514, "inlier10": 0.004875}, "cc01_recovered": {"median": 0.03160096598391092, "p90": 0.04939161342688199, "inlier10": 0.966125}} {"dtrans_m": 0.00795009897116801, "drot_deg": 0.012399409767168152} {"cc02_median_m": 0.06284522768129817, "cc02_median_deg": 0.07735749245524462, "cc01_median_m": 0.05579798210418692, "cc01_median_deg": 0.06769153218797741, "cc02_p90_m": 0.12378979253192712, "cc01_p90_m": 0.12737708615292148} {"R1": true, "R2": true, "R3": true}

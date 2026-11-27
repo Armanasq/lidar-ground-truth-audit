@@ -20,6 +20,13 @@ measured error does to benchmark metrics.
 
 ![audit of christ-church-02](figs/audit_cc02.png)
 
+## Contents
+
+- `audit.py`, `analyse.py`: the audit (this page).
+- [`cc01_recovery/`](cc01_recovery/README.md): christ-church-01's ground truth was withdrawn by the maintainers because it
+  was in an old map frame. It is recovered here as one rigid correction (59.01° yaw + 32 m), with a control sequence and
+  three refutation tests. It serves as the replication sequence below.
+
 ## Method
 
 For each scan with released pose T̂ (base → map), an independent registration is run against the same TLS map.
@@ -85,7 +92,7 @@ optimum. This trade-off is intrinsic to the method, not specific to one dataset.
 - At one node, VILENS and HBA differ by 0.04 cm, an order of magnitude below the ground truth's own error at that
   scale. Their ordering on that metric is noise.
 - christ-church-01 gives 0.44 / 3.0 / 6.4 cm. Its GT is a rigidly re-framed copy, which leaves relative errors
-  unchanged ([oxford-spires-cc01-ground-truth](https://github.com/Armanasq/oxford-spires-cc01-ground-truth)).
+  unchanged ([cc01_recovery/](cc01_recovery/README.md)).
 
 ## What this does and does not show
 
@@ -108,8 +115,8 @@ optimum. This trade-off is intrinsic to the method, not specific to one dataset.
 # data: Oxford Spires christ-church-02 (and -01) processed/vilens-slam/undist-clouds.zip, processed/trajectory/*.txt,
 #       ground_truth_map/christ-church/merged-cloud-1cm.pcd  -> data/ (checksums in inputs_sha256.txt)
 python audit.py --seq cc02 --traj data/cc02_gt-tum.txt                  # ~65 min on 32 cores, ~20 GB RAM; builds cache/ first
-python audit.py --seq cc01 --traj <recovered cc01 gt-tum.txt> --every 2  # ~40 min
-python analyse.py cc02 data/cc02_gt-tum.txt cc01 <recovered cc01 gt-tum.txt>   # seconds
+python audit.py --seq cc01 --traj cc01_recovery/results/cc01_gt-tum_recovered.txt --every 2  # ~40 min
+python analyse.py cc02 data/cc02_gt-tum.txt cc01 cc01_recovery/results/cc01_gt-tum_recovered.txt   # seconds
 ```
 
 Per-scan results (`results/audit_*.jsonl`) and summaries (`results/summary_*.json`) are included; `analyse.py` needs
