@@ -67,3 +67,14 @@ Neither pose was fitted to these points.
 - Scene change between the TLS survey and the recording: robust kernel, hold-out arbiter, and P1 (a moved object
   biases one sector set, not both).
 - Undistortion error: shared by both pose sets, because the GT was computed from these same clouds.
+
+## Addendum (2026-11-28, before any keble-college data has been registered): second site as a confirmatory test
+
+Site: Oxford Spires 2024-03-12-keble-college-02 (795 of 805 clouds have a GT pose within 0.5 ms), keble-college TLS map.
+Same code, same parameters, every scan. Predictions from christ-church, each tested once:
+- K1: the pre-registered decision rule gives H0 (median |d_t| <= 2 cm or ratio <= 3).
+- K2: the discrepancy is resolvable: median |d_t| / sigma_split > 3, and the hold-out residual is lower at the audited
+  pose in >= 80 % of scans.
+- K3: it is smooth: lag-1 autocorrelation >= 0.8 in all three axes, and a constant offset explains < 50 % of its mean square.
+- K4 (the exploratory mechanism, now confirmatory): Spearman rho(|d - mean|, walking speed) > +0.2 AND
+  rho(|d - mean|, smallest Hessian eigenvalue) < -0.2. Refuted if either fails.
