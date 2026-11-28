@@ -1,0 +1,36 @@
+[     0s] building map cache
+[   152s] map: 35358742 pts @2cm
+[   171s] kd-tree built
+[   177s] kb02 0/805 |d|=2.20cm 0.055deg  sigma_split=0.27cm  hold med gt 14.8mm mine 11.5mm  pert max 0.00cm
+[   363s] kb02 25/805 |d|=1.77cm 0.053deg  sigma_split=0.66cm  hold med gt 16.2mm mine 11.9mm  pert max 0.00cm
+[   637s] kb02 50/805 |d|=1.79cm 0.087deg  sigma_split=0.26cm  hold med gt 16.5mm mine 11.8mm  pert max 0.00cm
+[   979s] kb02 75/805 |d|=1.81cm 0.093deg  sigma_split=0.52cm  hold med gt 16.3mm mine 12.1mm  pert max 0.00cm
+[  1358s] kb02 100/805 |d|=1.86cm 0.108deg  sigma_split=0.10cm  hold med gt 16.5mm mine 12.3mm  pert max 0.00cm
+[  1553s] kb02 125/805 |d|=1.91cm 0.092deg  sigma_split=0.24cm  hold med gt 17.2mm mine 13.3mm  pert max 0.00cm
+[  1839s] kb02 175/805 |d|=2.21cm 0.069deg  sigma_split=0.50cm  hold med gt 18.0mm mine 13.7mm  pert max 103.14cm
+[  2025s] kb02 200/805 |d|=1.97cm 0.103deg  sigma_split=0.78cm  hold med gt 18.1mm mine 13.6mm  pert max 71.06cm
+[  2208s] kb02 225/805 |d|=2.25cm 0.026deg  sigma_split=0.38cm  hold med gt 18.1mm mine 12.8mm  pert max 7.47cm
+[  2382s] kb02 250/805 |d|=1.95cm 0.074deg  sigma_split=0.32cm  hold med gt 18.0mm mine 13.3mm  pert max 100.90cm
+[  2563s] kb02 275/805 |d|=1.68cm 0.048deg  sigma_split=0.06cm  hold med gt 16.6mm mine 12.8mm  pert max 97.22cm
+[  2776s] kb02 300/805 |d|=1.60cm 0.108deg  sigma_split=0.16cm  hold med gt 15.4mm mine 11.9mm  pert max 0.00cm
+[  2994s] kb02 325/805 |d|=1.49cm 0.041deg  sigma_split=0.43cm  hold med gt 15.7mm mine 12.8mm  pert max 0.00cm
+[  3230s] kb02 350/805 |d|=1.66cm 0.110deg  sigma_split=0.74cm  hold med gt 17.7mm mine 12.4mm  pert max 0.00cm
+[  3435s] kb02 375/805 |d|=1.88cm 0.083deg  sigma_split=0.26cm  hold med gt 18.1mm mine 12.9mm  pert max 0.00cm
+[  3608s] kb02 400/805 |d|=1.73cm 0.128deg  sigma_split=0.43cm  hold med gt 18.5mm mine 12.9mm  pert max 0.00cm
+[  3821s] kb02 425/805 |d|=1.76cm 0.041deg  sigma_split=0.29cm  hold med gt 15.9mm mine 12.5mm  pert max 0.00cm
+[  3998s] kb02 450/805 |d|=1.39cm 0.053deg  sigma_split=0.09cm  hold med gt 13.2mm mine 10.8mm  pert max 0.00cm
+[  4135s] kb02 475/805 |d|=0.97cm 0.103deg  sigma_split=0.17cm  hold med gt 9.8mm mine 9.1mm  pert max 0.00cm
+[  4241s] kb02 500/805 |d|=1.82cm 0.165deg  sigma_split=0.15cm  hold med gt 11.8mm mine 9.4mm  pert max 0.00cm
+[  4358s] kb02 525/805 |d|=0.96cm 0.163deg  sigma_split=0.17cm  hold med gt 11.2mm mine 10.5mm  pert max 0.00cm
+[  4472s] kb02 550/805 |d|=2.60cm 0.155deg  sigma_split=0.13cm  hold med gt 15.6mm mine 11.0mm  pert max 0.00cm
+[  4592s] kb02 575/805 |d|=2.01cm 0.027deg  sigma_split=0.43cm  hold med gt 14.5mm mine 12.3mm  pert max 0.00cm
+[  4707s] kb02 600/805 |d|=1.45cm 0.187deg  sigma_split=0.16cm  hold med gt 14.5mm mine 11.6mm  pert max 0.00cm
+[  4861s] kb02 625/805 |d|=1.48cm 0.122deg  sigma_split=0.16cm  hold med gt 10.4mm mine 9.3mm  pert max 0.00cm
+[  5126s] kb02 650/805 |d|=1.30cm 0.140deg  sigma_split=0.11cm  hold med gt 13.1mm mine 10.4mm  pert max 0.00cm
+[  5442s] kb02 675/805 |d|=1.11cm 0.067deg  sigma_split=0.35cm  hold med gt 13.4mm mine 11.1mm  pert max 0.00cm
+[  5812s] kb02 700/805 |d|=1.20cm 0.092deg  sigma_split=0.16cm  hold med gt 13.7mm mine 11.5mm  pert max 0.00cm
+[  6130s] kb02 725/805 |d|=1.21cm 0.081deg  sigma_split=0.31cm  hold med gt 13.8mm mine 11.1mm  pert max 0.00cm
+[  6463s] kb02 750/805 |d|=1.53cm 0.088deg  sigma_split=0.39cm  hold med gt 16.4mm mine 11.2mm  pert max 0.00cm
+[  6705s] kb02 775/805 |d|=1.80cm 0.104deg  sigma_split=0.20cm  hold med gt 17.0mm mine 11.9mm  pert max 0.00cm
+[  6920s] kb02 800/805 |d|=1.49cm 0.042deg  sigma_split=0.97cm  hold med gt 15.1mm mine 11.2mm  pert max 0.00cm
+[  6952s] done /home/arman/project/slam_paper/portfolio/gt_audit/results/audit_kb02.jsonl
