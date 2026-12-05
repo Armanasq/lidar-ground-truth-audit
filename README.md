@@ -138,26 +138,22 @@ millimetres to over a centimetre below the map in height. At T* the ground fits 
 
 ## Reproduce
 
-Use a fresh checkout or isolated worktree for each changed experiment configuration. The original implementation caches the map by site, not by a hash of the map, crop or processing parameters. Per-scan JSONL output is append-only and resume skips scan names already present; the sampling seed also depends on the scan's enumeration index. Do not reuse the cache or append to an existing audit when changing the map, crop, stride, point counts or trajectory. Preserve the original output before rerunning.
+The recorded per-scan JSONL files, figures and summaries in [results/](results/) and [figs/](figs/) are preserved. New registration runs write to `runs/` by default, rather than appending to the historical records. The run manifest binds the scan archive, trajectory, cropped map inputs, numerical library versions, implementation hashes and sampling parameters. Map caches are content-addressed and generated atomically. Resuming a run requires the same manifest; duplicate, truncated or unversioned records are rejected. Only one writer may own an output file.
 
-The tracked [input manifest](inputs_sha256.txt) records SHA-256 digests of the source artifacts. Verify each downloaded file against its manifest entry, accounting for the recovery artifact's separate location. Record the repository revision, Python and numerical library versions, input hashes, command line, and the number of skipped scans. The tracked summaries ([cc02](results/summary_cc02.json), [cc01](results/summary_cc01.json), [kb02](results/summary_kb02.json)) are sufficient to inspect the published aggregate statistics (583 + 362 + 795 = 1,740 audited scans); they are not a substitute for the untracked per-scan registrations when repeating the experiment.
-
-The point-to-plane audit measures departure from a map-registration optimum, not absolute physical pose error. Retain the original hypotheses and distinguish any rerun with changed assumptions as a new experiment.
-
+The [input manifest](inputs_sha256.txt) records the historical SHA-256 digests. Verify the source files against it before reproducing the original experiment. Keep inputs immutable during a run. New manifest generation hashes large archives and maps; this has an I/O cost, but prevents silently mixing experiments. The original registration and statistical decision rules are unchanged.
 
 ```bash
-# data -> data/ (checksums in inputs_sha256.txt): Oxford Spires
-#   christ-church-02/-01 and keble-college-02: processed/vilens-slam/undist-clouds.zip, processed/trajectory/*.txt
-#   ground_truth_map/{christ-church,keble-college}/merged-cloud-1cm.pcd
-python audit.py --seq cc02 --traj data/cc02_gt-tum.txt                       # ~65 min on 32 cores; builds cache/ first
+python audit.py --seq cc02 --traj data/cc02_gt-tum.txt
 python audit.py --seq cc01 --traj cc01_recovery/results/cc01_gt-tum_recovered.txt --every 2
 python audit.py --seq kb02 --site kb --map kb_merged-cloud-1cm.pcd --crop_trajs data/kb02_gt-tum.txt --traj data/kb02_gt-tum.txt
-python analyse.py cc02 data/cc02_gt-tum.txt cc01 cc01_recovery/results/cc01_gt-tum_recovered.txt kb02 data/kb02_gt-tum.txt
-python vertical_probe.py cc02 data/cc02_gt-tum.txt cache/map_2cm.npz        # likewise cc01 / kb02 (cache/map_2cm_kb.npz)
+python analyse.py cc02 data/cc02_gt-tum.txt cc01 cc01_recovery/results/cc01_gt-tum_recovered.txt kb02 data/kb02_gt-tum.txt --results-dir runs --figures-dir runs/figures
 ```
 
-Per-scan results (`results/audit_*.jsonl`), summaries and probe outputs are included; `analyse.py` needs only the
-trajectory text files. Python 3.10, NumPy 1.26, SciPy, Open3D 0.19 (map cache only).
+For the vertical probe, use the cache recorded under `contract.cache_path` in the corresponding run manifest and pass `--results-dir runs` to `vertical_probe.py`. Use a separate `--output-dir` for each changed configuration. The output locking implementation requires a POSIX platform.
+
+Run the independent provenance tests with `python -m unittest discover -s tests -v`. These tests use small temporary files, not the LiDAR datasets. The original research environment was Python 3.10, NumPy 1.26, SciPy and Open3D 0.19; a full registration rerun in a new environment has not been performed.
+
+The tracked aggregate results cover 583 + 362 + 795 = 1,740 audited scans. The audit measures departure from a map-registration optimum, not absolute physical pose error.
 
 ## Limits
 

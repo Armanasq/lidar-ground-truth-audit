@@ -12,10 +12,11 @@ from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation
 
 ap = argparse.ArgumentParser(); ap.add_argument("seq"); ap.add_argument("traj"); ap.add_argument("cache"); ap.add_argument("--every", type=int, default=5)
+ap.add_argument("--results-dir", type=Path, default=Path(__file__).parent / "results")
 a = ap.parse_args(); H = Path(__file__).parent; D = H / "data"
 z = np.load(a.cache); MP = z["pts"].astype(float); MN = z["nrm"].astype(float); tree = cKDTree(MP)
 x = np.loadtxt(a.traj, comments="#"); ts = x[:, 0]
-aud = {json.loads(l)["name"]: json.loads(l) for l in open(H / f"results/audit_{a.seq}.jsonl")}
+aud = {json.loads(l)["name"]: json.loads(l) for l in open(a.results_dir / f"audit_{a.seq}.jsonl")}
 def pcd_xyz(buf):
     i = buf.index(b"DATA binary\n") + 12; h = buf[:i].decode(); g = lambda k: re.search(k + r" (.*)", h)[1].split()
     dt = np.dtype([(nm if nm != "_" else f"_p{j}", {"F": "f", "U": "u", "I": "i"}[ty] + sz, (int(cn),) if int(cn) > 1 else ())
@@ -43,5 +44,5 @@ out["n_scans"] = len(per_scan); out["scans_with_50plus_overhead_pts"] = sum(1 fo
 pa = [s for s in per_scan if s["gt_above_med"] is not None]
 out["paired_scans_gt"] = dict(n=len(pa), below_median_mm=1e3 * float(np.median([s["gt_below_med"] for s in pa])) if pa else None,
                               above_median_mm=1e3 * float(np.median([s["gt_above_med"] for s in pa])) if pa else None)
-json.dump(dict(summary=out, per_scan=per_scan), open(H / f"results/vertical_{a.seq}.json", "w"), indent=1)
+json.dump(dict(summary=out, per_scan=per_scan), open(a.results_dir / f"vertical_{a.seq}.json", "w"), indent=1)
 print(a.seq, json.dumps(out))
