@@ -138,6 +138,13 @@ millimetres to over a centimetre below the map in height. At T* the ground fits 
 
 ## Reproduce
 
+Use a fresh checkout or isolated worktree for each changed experiment configuration. The original implementation caches the map by site, not by a hash of the map, crop or processing parameters. Per-scan JSONL output is append-only and resume skips scan names already present; the sampling seed also depends on the scan's enumeration index. Do not reuse the cache or append to an existing audit when changing the map, crop, stride, point counts or trajectory. Preserve the original output before rerunning.
+
+The tracked [input manifest](inputs_sha256.txt) records SHA-256 digests of the source artifacts. Verify each downloaded file against its manifest entry, accounting for the recovery artifact's separate location. Record the repository revision, Python and numerical library versions, input hashes, command line, and the number of skipped scans. The tracked summaries ([cc02](results/summary_cc02.json), [cc01](results/summary_cc01.json), [kb02](results/summary_kb02.json)) are sufficient to inspect the published aggregate statistics (583 + 362 + 795 = 1,740 audited scans); they are not a substitute for the untracked per-scan registrations when repeating the experiment.
+
+The point-to-plane audit measures departure from a map-registration optimum, not absolute physical pose error. Retain the original hypotheses and distinguish any rerun with changed assumptions as a new experiment.
+
+
 ```bash
 # data -> data/ (checksums in inputs_sha256.txt): Oxford Spires
 #   christ-church-02/-01 and keble-college-02: processed/vilens-slam/undist-clouds.zip, processed/trajectory/*.txt
