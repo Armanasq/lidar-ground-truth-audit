@@ -2,16 +2,18 @@
 
 usage: python audit.py --seq cc02 --traj data/cc02_gt-tum.txt [--every 1]
        python audit.py --seq cc01 --traj ../02_spires_cc01_gt/results/cc01_gt-tum_recovered.txt --every 2
-First run builds cache/map_2cm.npz (TLS map cropped to both trajectories, 2 cm voxels, normals).
-Appends one JSON line per scan to results/audit_<seq>.jsonl (resumable).
+First run builds a content-addressed 2 cm TLS map cache.
+Appends one JSON line per scan to runs/audit_<seq>.jsonl by default (manifest-checked resume).
 
 ICP: point-to-plane Gauss-Newton, left update T <- exp([dt, dw]) T in the map frame, Huber weights
 (k = 1.345 x 1.4826 MAD), correspondence gates 0.5 / 0.25 / 0.12 / 0.06 m. Residual r = n . (R p + t - m),
 Jacobian [n^T, (q x n)^T]. Fisher covariance sigma^2 H^-1 with sigma^2 = sum w r^2 / (sum w - 6).
 """
-import argparse, json, re, time, zipfile
+import argparse, json, os, platform, re, tempfile, time, zipfile
 from pathlib import Path
+from importlib.metadata import version
 import numpy as np
+from run_manifest import bind_output, completed_names, file_identity, fingerprint, lock_output
 from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation
 
@@ -19,7 +21,17 @@ H = Path(__file__).parent; D = H / "data"; C = H / "cache"; C.mkdir(exist_ok=Tru
 ap = argparse.ArgumentParser(); ap.add_argument("--seq", required=True); ap.add_argument("--traj", required=True)
 ap.add_argument("--every", type=int, default=1); ap.add_argument("--map", default="cc_merged-cloud-1cm.pcd"); ap.add_argument("--site", default="cc")
 ap.add_argument("--crop_trajs", nargs="*", default=None, help="trajectories that define the map crop (default: christ-church 01+02)"); ap.add_argument("--n_fit", type=int, default=20000); ap.add_argument("--n_hold", type=int, default=10000)
+ap.add_argument('--output-dir', type=Path, default=H / 'runs', help='directory for new per-scan records and manifests')
 a = ap.parse_args()
+if min(a.every, a.n_fit, a.n_hold) < 1:
+    ap.error('every, n_fit and n_hold must be positive')
+if not re.fullmatch(r'[A-Za-z0-9_-]+', a.seq) or not re.fullmatch(r'[A-Za-z0-9_-]+', a.site):
+    ap.error('seq and site must be simple identifiers')
+a.output_dir.mkdir(parents=True, exist_ok=True)
+out = a.output_dir / f'audit_{a.seq}.jsonl'
+run_lock = lock_output(out)
+if out.exists() and out.stat().st_size and not out.with_suffix('.manifest.json').exists():
+    raise ValueError(f'Cannot resume historical records: {out}; choose a new --output-dir')
 t0 = time.time(); log = lambda *s: print(f"[{time.time() - t0:6.0f}s]", *s, flush=True)
 
 def tum(p):
@@ -35,8 +47,7 @@ def build_map():
     dt = np.dtype([(nm if nm != "_" else f"_p{j}", {"F": "f", "U": "u", "I": "i"}[ty] + sz, (int(cn),) if int(cn) > 1 else ())
                    for j, (nm, sz, ty, cn) in enumerate(zip(g("FIELDS"), g("SIZE"), g("TYPE"), g("COUNT")))])
     mm = np.memmap(f, mode="r", offset=off, shape=(n,), dtype=dt)
-    crop = a.crop_trajs or [D / "cc02_gt-tum.txt", H / "cc01_recovery/results/cc01_gt-tum_recovered.txt"]
-    P = np.concatenate([tum(c)[1][:, :3, 3] for c in crop])
+    P = np.concatenate([tum(c)[1][:, :3, 3] for c in crop_paths])
     lo, hi = P.min(0) - [45, 45, 25], P.max(0) + [45, 45, 25]
     keep = []
     for s in range(0, n, 20_000_000):
@@ -45,10 +56,39 @@ def build_map():
         p = o3d.geometry.PointCloud(); p.points = o3d.utility.Vector3dVector(x); keep.append(np.asarray(p.voxel_down_sample(0.02).points))
     p = o3d.geometry.PointCloud(); p.points = o3d.utility.Vector3dVector(np.concatenate(keep)); p = p.voxel_down_sample(0.02)
     p.estimate_normals(o3d.geometry.KDTreeSearchParamHybrid(radius=0.08, max_nn=20))
-    np.savez(CACHE, pts=np.asarray(p.points, np.float32), nrm=np.asarray(p.normals, np.float32), lo=lo, hi=hi)
-CACHE = C / ("map_2cm.npz" if a.site == "cc" else f"map_2cm_{a.site}.npz")
-if not CACHE.exists(): log("building map cache"); build_map()
-z = np.load(CACHE); MP, MN = z["pts"].astype(np.float64), z["nrm"].astype(np.float64)
+    with tempfile.NamedTemporaryFile(dir=C, suffix='.npz', delete=False) as stream:
+        tmp = Path(stream.name)
+        try:
+            np.savez(stream, pts=np.asarray(p.points, np.float32), nrm=np.asarray(p.normals, np.float32), lo=lo, hi=hi)
+            stream.flush()
+            os.fsync(stream.fileno())
+            os.replace(tmp, CACHE)
+        finally:
+            tmp.unlink(missing_ok=True)
+
+crop_paths = [Path(c) for c in (a.crop_trajs or [D / "cc02_gt-tum.txt", H / "cc01_recovery/results/cc01_gt-tum_recovered.txt"])]
+log("hashing inputs and configuration")
+runtime = {'python': platform.python_version(), **{name: version(name) for name in ('numpy', 'scipy', 'open3d')}}
+implementation = [file_identity(H / name) for name in ('audit.py', 'run_manifest.py')]
+map_contract = {'source': file_identity(D / a.map), 'crop': [file_identity(c) for c in crop_paths],
+                'implementation': implementation, 'runtime': runtime, 'voxel_m': 0.02,
+                'crop_margin_m': [45, 45, 25], 'normal_radius_m': 0.08, 'normal_max_nn': 20}
+CACHE = C / f"map_2cm_{fingerprint(map_contract)}.npz"
+with lock_output(CACHE):
+    if not CACHE.exists():
+        log("building map cache")
+        build_map()
+    cache_identity = file_identity(CACHE)
+    with np.load(CACHE, allow_pickle=False) as z:
+        MP, MN = z["pts"].astype(np.float64), z["nrm"].astype(np.float64)
+if MP.ndim != 2 or MP.shape[1] != 3 or MN.shape != MP.shape or len(MP) == 0:
+    raise ValueError("Invalid cached map shape")
+contract = {'seq': a.seq, 'site': a.site, 'every': a.every, 'n_fit': a.n_fit, 'n_hold': a.n_hold,
+            'trajectory': file_identity(Path(a.traj)), 'scan_archive': file_identity(D / f"{a.seq}_undist-clouds.zip"),
+            'map': map_contract, 'cache': cache_identity, 'cache_path': str(CACHE.relative_to(H)),
+            'implementation': implementation, 'runtime': runtime}
+manifest = bind_output(out, contract)
+log("run manifest", manifest, "cache", CACHE)
 log(f"map: {len(MP)} pts @2cm"); tree = cKDTree(MP); log("kd-tree built")
 
 # ------------------------------------------------------------------ scans
@@ -85,7 +125,9 @@ def dpose(A, B):  # translation (m, map frame, A - B) and rotation angle (deg) b
 
 ts, TG = tum(a.traj); zf = zipfile.ZipFile(D / f"{a.seq}_undist-clouds.zip")
 names = sorted(n for n in zf.namelist() if n.endswith(".pcd"))[:: a.every]
-out = H / f"results/audit_{a.seq}.jsonl"; done = {json.loads(l)["name"] for l in open(out)} if out.exists() else set()
+done = completed_names(out)
+if not done.issubset(names):
+    raise ValueError("Existing scan names do not belong to this configuration")
 fo = open(out, "a")
 for k, nm in enumerate(names):
     if nm in done: continue
@@ -114,4 +156,7 @@ for k, nm in enumerate(names):
         dt_ = np.linalg.norm(rec["d_mine_gt"][0]); eo = np.linalg.norm(rec["d_even_odd"][0]) / 2 if rec["d_even_odd"] else np.nan
         log(f"{a.seq} {k}/{len(names)} |d|={100 * dt_:.2f}cm {rec['d_mine_gt'][1]:.3f}deg  sigma_split={100 * eo:.2f}cm  "
             f"hold med gt {1000 * rec['hold_gt'][0]:.1f}mm mine {1000 * rec['hold_mine'][0]:.1f}mm  pert max {100 * max(np.linalg.norm(p[0]) for p in pert):.2f}cm")
+fo.close()
+zf.close()
+run_lock.close()
 log("done", out)

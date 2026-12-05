@@ -1,0 +1,24 @@
+name: Audit provenance tests
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  contracts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Validate Python syntax
+        run: python -m py_compile audit.py analyse.py vertical_probe.py run_manifest.py
+      - name: Test run provenance
+        run: python -m unittest discover -s tests -v

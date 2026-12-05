@@ -1,6 +1,6 @@
 """Analysis of the ground-truth audit. Section 1 applies PREREGISTRATION.md; the rest is reported as listed there or
 marked exploratory. usage: python analyse.py cc02 data/cc02_gt-tum.txt [cc01 <traj>] -> results/summary_<seq>.json, figs/"""
-import sys, json
+import argparse, json
 from pathlib import Path
 import numpy as np
 from scipy.spatial.transform import Rotation
@@ -19,7 +19,7 @@ def rpe(Tref, Test, k):  # translational RPE over index pairs (i, i+k)
     return np.array(e)
 
 def analyse(seq, traj):
-    R = [json.loads(l) for l in open(H / f"results/audit_{seq}.jsonl")]; skipped = [r for r in R if "skipped" in r]; R = sorted([r for r in R if "skipped" not in r], key=lambda r: r["t"])
+    R = [json.loads(l) for l in open(results_dir / f"audit_{seq}.jsonl")]; skipped = [r for r in R if "skipped" in r]; R = sorted([r for r in R if "skipped" not in r], key=lambda r: r["t"])
     ts, TG = tum(traj); t = np.array([r["t"] for r in R]); Tg = TG[nearest(ts, t)]; Tm = np.array([r["T_mine"] for r in R])
     dW = Tm[:, :3, 3] - Tg[:, :3, 3]                                         # world-frame translation discrepancy
     dB = np.einsum("nji,nj->ni", Tg[:, :3, :3], dW)                           # same, in the body (base) frame
@@ -76,12 +76,23 @@ def analyse(seq, traj):
         imp[f"gt_vs_audited_rpe{k}_cm"] = 1e2 * float(np.mean(rpe(Mn, G, k)))
         imp[f"released_gt_own_rpe{k}_cm_quadrature"] = float(np.sqrt(max(imp[f"gt_vs_audited_rpe{k}_cm"] ** 2 - s["audit_noise_rpe_cm"][str(k)] ** 2, 0)))
     s["impact"] = imp
-    json.dump(s, open(H / f"results/summary_{seq}.json", "w"), indent=1)
+    json.dump(s, open(results_dir / f"summary_{seq}.json", "w"), indent=1)
     print(json.dumps(s, indent=1))
     return dict(R=R, t=t, Tg=Tg, dW=dW, res=res, split=split, fis=fis, pert=pert, dn=dn)
 
 import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
-args = sys.argv[1:]; out = {args[i]: analyse(args[i], args[i + 1]) for i in range(0, len(args), 2)}
+parser = argparse.ArgumentParser(description="Analyse existing audit records without rerunning registration")
+parser.add_argument("pairs", nargs="+", help="sequence and trajectory pairs")
+parser.add_argument("--results-dir", type=Path, default=H / "results")
+parser.add_argument("--figures-dir", type=Path, default=H / "figs")
+args = parser.parse_args()
+if len(args.pairs) % 2:
+    parser.error("provide sequence and trajectory pairs")
+if any(seq not in {"cc01", "cc02", "kb02"} for seq in args.pairs[::2]):
+    parser.error("expected a recorded Oxford Spires sequence: cc01, cc02 or kb02")
+results_dir, figures_dir = args.results_dir, args.figures_dir
+figures_dir.mkdir(parents=True, exist_ok=True)
+out = {args.pairs[i]: analyse(args.pairs[i], args.pairs[i + 1]) for i in range(0, len(args.pairs), 2)}
 for seq, o in out.items():
     fig, ax = plt.subplots(1, 3, figsize=(14, 4.2), constrained_layout=True, gridspec_kw=dict(width_ratios=[1.1, 1.4, 1]))
     P = o["Tg"][:, :3, 3]; sc = ax[0].scatter(P[:, 0], P[:, 1], c=1e2 * np.linalg.norm(o["res"], axis=1), s=8, cmap="viridis", vmin=0, vmax=3)
@@ -96,4 +107,4 @@ for seq, o in out.items():
     ax[2].axvspan(1, 2, color="#ddd", alpha=.6, lw=0); ax[2].text(1.05, 0.03, "stated\n1–2 cm", fontsize=8, color="#555")
     ax[2].set(xscale="log", xlabel="cm", ylabel="fraction of scans"); ax[2].legend(fontsize=8, frameon=False); ax[2].set_title("magnitudes", fontsize=10, loc="left")
     for a_ in ax[1:]: a_.grid(True, color="#e6e6e3", lw=.6); [a_.spines[k].set_visible(False) for k in ("top", "right")]
-    fig.savefig(H / f"figs/audit_{seq}.png", dpi=160, facecolor="#fcfcfb"); plt.close(fig)
+    fig.savefig(figures_dir / f"audit_{seq}.png", dpi=160, facecolor="#fcfcfb"); plt.close(fig)
