@@ -167,3 +167,23 @@ trajectory text files. Python 3.10, NumPy 1.26, SciPy, Open3D 0.19 (map cache on
 - The 2 cm map voxel and the 1–40 m range crop are fixed choices; they apply equally to both pose sets.
 - The vertical probe is exploratory and relies on near-horizontal surfaces, which are sparse overhead on
   christ-church-01 (18 k points).
+
+## Author and maintainer
+
+**Arman Asgharpoor Golroudbari**
+
+[ORCID](https://orcid.org/0000-0001-6271-4533) · [Google Scholar](https://scholar.google.com/citations?user=IlAgF9UAAAAJ) · [Academic website](https://armanasq.github.io/) · [GitHub](https://github.com/Armanasq) · [Academic email](mailto:A.Asgharpoor@ut.ac.ir)
+
+## Citation
+
+Cite the independent audit and its released analysis, identifying the exact revision used. Cite the underlying benchmark datasets and registration methods separately. The audit is not an official dataset release. Machine-readable citation metadata: [CITATION.cff](CITATION.cff).
+
+```bibtex
+@misc{asgharpoor2026lidaraudit,
+  author = {Asgharpoor Golroudbari, Arman},
+  title = {{Auditing Map-Registered LiDAR Ground Truth Without a Better Reference}},
+  year = {2026},
+  url = {https://github.com/Armanasq/lidar-ground-truth-audit},
+  note = {Research repository; specify the revision used}
+}
+```
